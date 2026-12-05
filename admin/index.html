@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>文档阅读器</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>文档阅读器</h1>
+    <div class="topbar-actions">
+      <button id="launchProxyBtn" class="btn">启动代理</button>
+      <button id="refreshBtn" class="btn">刷新</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav class="nav">
+        <button class="nav-item" data-view="settings"><span class="nav-label">⚙️ 访问设置</span></button>
+        <button class="nav-item" data-view="translate"><span class="nav-label">🌐 翻译</span></button>
+      </nav>
+      <div class="sidebar-title">项目</div>
+      <ul class="project-nav" id="projectNav"></ul>
+      <div class="new-project">
+        <input id="newProjectName" type="text" placeholder="新项目名" maxlength="50" autocomplete="off">
+        <button id="newProjectBtn" class="btn primary" title="新建项目">＋</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content"></main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

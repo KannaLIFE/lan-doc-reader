@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#161a22">
+  <title>文档阅读器</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- 顶部 app bar -->
+  <header class="app-bar">
+    <button id="menuBtn" class="icon-btn" aria-label="打开文档列表">☰</button>
+    <h1 class="app-title">文档阅读器</h1>
+    <button id="appearanceBtn" class="icon-btn" aria-label="外观设置">🎨</button>
+  </header>
+
+  <!-- 主体：左侧抽屉 + 内容区 -->
+  <div class="app-body">
+    <!-- 文档列表抽屉 -->
+    <aside id="drawer" class="drawer">
+      <div class="drawer-title">
+        <button id="navBack" class="mini-btn hidden" type="button" aria-label="返回项目列表">←</button>
+        <span id="drawerTitle">项目</span>
+        <div class="drawer-actions">
+          <button id="uploadBtn" class="mini-btn" type="button" aria-label="上传文档">上传</button>
+          <button id="rescanBtn" class="mini-btn" type="button" aria-label="重新扫描文档">重新扫描</button>
+        </div>
+      </div>
+      <ul id="docList" class="doc-list"></ul>
+    </aside>
+
+    <!-- 内容区 -->
+    <main class="main">
+      <!-- 文档视图 -->
+      <section id="docView" class="view doc-view">
+        <div class="doc-toolbar">
+          <button id="docBack" class="icon-btn invisible" aria-label="返回上一文档">←</button>
+          <span id="docTitle" class="doc-title"></span>
+          <div class="font-controls">
+            <button id="fontDec" class="font-btn" aria-label="缩小字号">A−</button>
+            <button id="fontReset" class="font-btn" aria-label="重置字号">重置</button>
+            <button id="fontInc" class="font-btn" aria-label="放大字号">A+</button>
+          </div>
+        </div>
+        <div id="docContent" class="doc-content"></div>
+      </section>
+
+      <!-- 网页视图 -->
+      <section id="webView" class="view web-view hidden">
+        <div class="web-top">
+          <button id="webBack" class="icon-btn" aria-label="返回文档">←</button>
+          <button id="webRefresh" class="icon-btn" aria-label="刷新">↻</button>
+          <div id="webUrl" class="web-url"></div>
+          <button id="webProxy" class="translate-btn" type="button" aria-label="代理开关" aria-pressed="false">代理</button>
+          <button id="webTranslate" class="translate-btn" type="button" aria-label="翻译开关" aria-pressed="false">翻译</button>
+          <button id="webOpen" class="icon-btn" aria-label="在浏览器打开">↗</button>
+        </div>
+        <div id="webTabs" class="web-tabs"></div>
+        <p class="web-hint">页面走电脑代理内嵌；翻译由电脑经代理访问 Google，受其限流影响，失败时自动回退原文。空白可点右上角「在浏览器打开」。</p>
+        <iframe id="webFrame" class="web-frame" title="网页视图"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <!-- 窄屏抽屉遮罩 -->
+  <div id="scrim" class="scrim hidden"></div>
+
+  <!-- 隐藏的上传文件输入 -->
+  <input id="fileInput" type="file" multiple accept=".docx,.md,.txt,.html,.htm,.epub,.pdf" hidden>
+
+  <!-- 底部 tab 栏：文档 ↔ 网页 -->
+  <nav class="tab-bar">
+    <button id="tabDoc" class="tab active" aria-label="文档">
+      <span class="tab-icon">📄</span>
+      <span>文档</span>
+    </button>
+    <button id="tabWeb" class="tab" disabled aria-label="网页">
+      <span class="tab-icon">🔗<span id="linkBadge" class="badge hidden"></span></span>
+      <span>网页</span>
+    </button>
+  </nav>
+
+  <!-- 外观设置：底部 sheet + 半透明遮罩 -->
+  <div id="appearanceScrim" class="appearance-scrim hidden"></div>
+  <section id="appearanceSheet" class="appearance-sheet hidden" role="dialog" aria-label="外观设置">
+    <div class="appearance-head">
+      <span>外观</span>
+      <button id="appearanceClose" class="icon-btn" aria-label="关闭外观设置">✕</button>
+    </div>
+    <div class="appearance-row">
+      <label for="bgColor">背景色</label>
+      <input id="bgColor" type="color" value="#0e1116">
+    </div>
+    <div class="appearance-row">
+      <label for="fgColor">字体色</label>
+      <input id="fgColor" type="color" value="#e7eaf0">
+    </div>
+    <div class="appearance-chips">
+      <button type="button" class="chip" data-preset="dark">深色</button>
+      <button type="button" class="chip" data-preset="light">浅色</button>
+      <button type="button" class="chip" data-preset="green">护眼绿</button>
+      <button type="button" class="chip" data-preset="reset">恢复默认</button>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

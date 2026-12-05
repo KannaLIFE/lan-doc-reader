@@ -1,0 +1,34 @@
+# ---------- 依赖 & 构建产物（体积巨大，禁止提交）----------
+node_modules/
+dist/
+build/
+release/
+
+# ---------- 本地运行状态：含端口、访问口令、API Key，绝不提交 ----------
+settings.json
+settings.local.json
+config.json
+projects.json
+data/
+uploads/
+*.tmp
+
+# ---------- 私有文档：不要把别人的版权内容传上来 ----------
+docs/*.docx
+docs/*.pdf
+docs/*.epub
+docs/*.txt
+docs/*.md
+!docs/示例-链接.md
+!docs/example.md
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# ---------- 便携版 EXE 自解压残留 ----------
+ns*.tmp/

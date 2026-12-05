@@ -1,0 +1,42 @@
+{
+  "name": "doc-reader",
+  "version": "0.2.0",
+  "private": true,
+  "description": "局域网文档阅读器：Electron 桌面壳 + 双端口（App/网页）",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:app": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "http-proxy-agent": "^9.1.0",
+    "https-proxy-agent": "^9.1.0",
+    "mammoth": "^1.8.0",
+    "marked": "^14.1.4",
+    "sax": "^1.6.1"
+  },
+  "build": {
+    "appId": "com.local.docreader",
+    "productName": "文档阅读器",
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "translate_server.py",
+      "reader/**/*",
+      "admin/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.3.0",
+    "electron-builder": "^26.15.3"
+  }
+}
