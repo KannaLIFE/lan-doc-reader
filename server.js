@@ -44,7 +44,9 @@ function normalizeConfig(cfg) {
       proxy: (cfg.gateway && cfg.gateway.proxy) ? String(cfg.gateway.proxy) : '',
       launchPath: (cfg.gateway && cfg.gateway.launchPath) ? String(cfg.gateway.launchPath) : '',
       apiKey: (cfg.gateway && cfg.gateway.apiKey) ? String(cfg.gateway.apiKey) : '',
-      apiModel: (cfg.gateway && cfg.gateway.apiModel) ? String(cfg.gateway.apiModel) : 'deepseek-v4-flash',
+      // 任何 OpenAI 兼容服务都可以：默认 DeepSeek，也可填其他 Base URL
+      apiBase: (cfg.gateway && cfg.gateway.apiBase) ? String(cfg.gateway.apiBase) : '',
+      apiModel: (cfg.gateway && cfg.gateway.apiModel) ? String(cfg.gateway.apiModel) : 'deepseek-chat',
       translateEngine: (cfg.gateway && cfg.gateway.translateEngine) ? String(cfg.gateway.translateEngine) : 'deepseek',
     },
     security: { token: (cfg.security && cfg.security.token) ? String(cfg.security.token) : '' },
@@ -1147,10 +1149,20 @@ function langName(to) {
   return t[to] || '简体中文';
 }
 
+// 拼接 OpenAI 兼容的 chat/completions 地址（默认 DeepSeek）
+function apiEndpoint() {
+  const raw = String(CONFIG.gateway.apiBase || '').trim().replace(/\/+$/, '');
+  const base = raw || 'https://api.deepseek.com';
+  if (/\/chat\/completions$/i.test(base)) return base;
+  return base + '/chat/completions';
+}
+
 function callDeepSeek(systemPrompt, userContent, temperature) {
-  const key = CONFIG.gateway.apiKey;
+  const key = String(CONFIG.gateway.apiKey || '').trim();
   if (!key) return Promise.reject(new Error('未配置 API key'));
-  const model = CONFIG.gateway.apiModel || 'deepseek-v4-flash';
+  const model = CONFIG.gateway.apiModel || 'deepseek-chat';
+  const endpoint = apiEndpoint();
+  const lib = endpoint.startsWith('http:') ? http : https;
   const payload = JSON.stringify({
     model,
     messages: [
@@ -1161,7 +1173,7 @@ function callDeepSeek(systemPrompt, userContent, temperature) {
     stream: false,
   });
   return new Promise((resolve, reject) => {
-    const req = https.request('https://api.deepseek.com/chat/completions', {
+    const req = lib.request(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1174,7 +1186,7 @@ function callDeepSeek(systemPrompt, userContent, temperature) {
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => {
         const body = Buffer.concat(chunks).toString('utf8');
-        if (res.statusCode !== 200) return reject(new Error('DeepSeek HTTP ' + res.statusCode + ' ' + body.slice(0, 200)));
+        if (res.statusCode !== 200) return reject(new Error('翻译接口 HTTP ' + res.statusCode + ' ' + body.slice(0, 200)));
         try {
           const j = JSON.parse(body);
           const content = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
@@ -1182,7 +1194,7 @@ function callDeepSeek(systemPrompt, userContent, temperature) {
         } catch (e) { reject(e); }
       });
     });
-    req.on('timeout', () => { req.destroy(); reject(new Error('DeepSeek 超时')); });
+    req.on('timeout', () => { req.destroy(); reject(new Error('翻译接口超时')); });
     req.on('error', reject);
     req.write(payload);
     req.end();
@@ -1379,7 +1391,7 @@ async function handleGateway(searchParams, res) {
     res.end(Buffer.from('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<style>body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:680px;margin:0 auto;padding:32px 20px;line-height:1.9;background:#0e1116;color:#e7eaf0}h2{font-size:17px;margin:0 0 12px}p{color:#b9c2ce}code{background:#1b2029;padding:2px 6px;border-radius:4px;color:#e7eaf0}</style></head><body>' +
       '<h2>翻译功能未启用</h2>' +
-      '<p>这个版本不内置 API Key。请在电脑端打开管理窗口，进入「翻译」页填入 DeepSeek API Key，再回来点「翻译」。</p>' +
+      '<p>这个版本不内置 API Key。请在电脑端打开管理窗口，进入「翻译」页填入一个 API Key（默认走 DeepSeek，也可以填其他 OpenAI 兼容服务的地址和 Key），再回来点「翻译」。</p>' +
       '<p>不填也没关系：点右上角「原文」照常阅读，其他功能不受影响。</p>' +
       '</body></html>'));
     return;
@@ -1409,7 +1421,7 @@ async function handleGateway(searchParams, res) {
           if (bm) srcHtml = bm[1];
           const translated = await translateHtmlDeepSeekSmart(srcHtml, tl);
           contentHtml = translated;
-          note = 'API 翻译 (DeepSeek) · 保留原网页结构';
+          note = 'API 翻译 · 保留原网页结构';
         }
       } catch (e) {
         console.error('[translate] 失败：', e.message);

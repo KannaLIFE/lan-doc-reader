@@ -137,16 +137,23 @@
       '<h2>翻译</h2>' +
       '<div class="card" style="margin-top:14px;max-width:560px"><div class="card-body">' +
         '<div class="field"><label>引擎</label><select id="translateEngine" class="select">' +
-          '<option value="deepseek"' + (g.translateEngine !== 'argos' ? ' selected' : '') + '>API (DeepSeek，质量好)</option>' +
-          '<option value="argos"' + (g.translateEngine === 'argos' ? ' selected' : '') + '>本地 (Argos 离线，直接用)</option>' +
+          '<option value="deepseek"' + (g.translateEngine !== 'argos' ? ' selected' : '') + '>在线 API（质量好）</option>' +
+          '<option value="argos"' + (g.translateEngine === 'argos' ? ' selected' : '') + '>本地 Argos（离线）</option>' +
         '</select></div>' +
         '<div class="field"><label>API Key</label>' +
           '<input id="apiKeyInput" type="text" spellcheck="false" autocomplete="off" placeholder="sk-..." value="' + escapeHtml(g.apiKey || '') + '" style="flex:1">' +
         '</div>' +
+        '<div class="field"><label>接口地址</label>' +
+          '<input id="apiBaseInput" type="text" spellcheck="false" autocomplete="off" placeholder="https://api.deepseek.com（留空即默认）" value="' + escapeHtml(g.apiBase || '') + '" style="flex:1">' +
+        '</div>' +
+        '<div class="field"><label>模型</label>' +
+          '<input id="apiModelInput" type="text" spellcheck="false" autocomplete="off" placeholder="deepseek-chat" value="' + escapeHtml(g.apiModel || '') + '" style="flex:1">' +
+        '</div>' +
         '<div class="note" style="margin:0">' +
           (hasKey
-            ? '已配置：网页视图的「翻译」可以使用。Key 只保存在本机 settings.json 里，不会上传到任何地方。'
-            : '未配置：网页视图点「翻译」会提示先填 Key，阅读和其他功能不受影响。在 <code>platform.deepseek.com</code> 申请后填在上面。') +
+            ? '已配置：网页视图的「翻译」可以使用。Key 只保存在本机 settings.json，不会上传。'
+            : '未配置：点「翻译」会提示先填 Key，阅读不受影响。') +
+          '支持任意 OpenAI 兼容接口：只填 Key 时默认走 DeepSeek；用别的服务就同时改接口地址和模型。' +
         '</div>' +
         '<div style="display:flex;gap:8px">' +
           '<button id="saveKeyBtn" class="btn primary">保存</button>' +
@@ -154,12 +161,22 @@
         '</div>' +
       '</div></div>';
     if ($('translateEngine')) $('translateEngine').onchange = applyGatewayConfig;
-    if ($('saveKeyBtn')) $('saveKeyBtn').onclick = () => saveApiKey($('apiKeyInput').value.trim());
-    if ($('clearKeyBtn')) $('clearKeyBtn').onclick = () => { if (confirm('清空 API Key？清空后网页翻译不可用。')) saveApiKey(''); };
+    if ($('saveKeyBtn')) $('saveKeyBtn').onclick = saveApiSettings;
+    if ($('clearKeyBtn')) $('clearKeyBtn').onclick = () => {
+      if (!confirm('清空 API Key？清空后在线翻译将不可用。')) return;
+      $('apiKeyInput').value = '';
+      saveApiSettings();
+    };
   }
 
-  function saveApiKey(key) {
-    window.electronAPI.setConfig({ gateway: { apiKey: key } })
+  function saveApiSettings() {
+    window.electronAPI.setConfig({
+      gateway: {
+        apiKey: $('apiKeyInput').value.trim(),
+        apiBase: $('apiBaseInput').value.trim(),
+        apiModel: $('apiModelInput').value.trim(),
+      },
+    })
       .then(refresh)
       .catch((e) => alert('保存失败：' + e.message));
   }

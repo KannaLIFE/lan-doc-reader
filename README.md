@@ -1,5 +1,7 @@
 # 文档阅读器 · lan-doc-reader
 
+**中文** | [English](#english)
+
 > 把电脑上的文档变成手机浏览器里能读的网页。同一个 WiFi，零安装、零账号、数据不出局域网。
 
 一个 Windows 桌面程序：选中文档 → 自动转成排版干净的网页 → 手机用浏览器打开，像 App 一样读。
@@ -17,7 +19,7 @@
 - **双端口，读和写分开**：
   - **App 端口**：完整功能（上传、重扫、项目设置），带访问口令。
   - **网页端口**：只读，适合分享给家人/同事——对方只能看，拿不到你的原始文件。
-- **翻译**（可选）：网页视图可一键英→中，需自备 DeepSeek API Key；也支持本地 Argos 离线翻译。
+- **翻译**（可选）：网页视图可一键英→中。填任意 OpenAI 兼容服务的 API Key 即可（默认 DeepSeek），也支持本地 Argos 离线翻译。
 - **无云**：所有文档都在你自己的电脑上，只有你主动点「翻译」时才会把正文发送到翻译服务。
 
 ## 支持的格式
@@ -42,7 +44,7 @@ npm run start:app  # 启动带界面的桌面版（Electron）
 
 ```
 [App]  http://localhost:8787     ← 完整功能，需要口令
-[网页] http://localhost:8788     ← 只读分享（默认关闭）
+[网页] http://localhost:8788     ← 只读分享（默认关闭，开启后才会打印）
 ```
 
 把 `localhost` 换成电脑的局域网 IP（程序会打印出来），手机连同一个 WiFi 打开即可。
@@ -78,11 +80,16 @@ npm run dist
 
 ## 翻译怎么开
 
-翻译默认不可用，需要一把 DeepSeek API Key：
+翻译默认不可用，需要填一把 API Key。任何 **OpenAI 兼容**的接口都能用：
 
-1. 到 [platform.deepseek.com](https://platform.deepseek.com) 申请 Key
-2. 打开管理界面 →「翻译」→ 填入 Key → 保存
-3. 手机网页视图点「翻译」
+| 服务 | 接口地址 | 模型示例 |
+|---|---|---|
+| DeepSeek（默认） | 留空，或 `https://api.deepseek.com` | `deepseek-chat` |
+| OpenAI | `https://api.openai.com` | `gpt-4o-mini` |
+| 本地 Ollama | `http://127.0.0.1:11434/v1` | `qwen2.5` |
+| 其他兼容网关 | 服务商给的 Base URL | 服务商给的模型名 |
+
+操作：管理界面 →「翻译」→ 填 Key（用非 DeepSeek 服务时同时改接口地址和模型）→ 保存 → 手机网页视图点「翻译」。
 
 Key 只保存在本机的 `settings.json`，不会上传。**仓库里不内置任何 Key。**
 
@@ -116,5 +123,116 @@ docx 解析走自写的 sax 解析器，md 用 marked，epub 用 adm-zip 解析 
 [MIT](LICENSE)
 
 ---
+---
 
-<sub>English: A Windows desktop tool that serves your documents to phones on the same Wi-Fi as clean, readable web pages — format-preserving docx conversion, in-app link tabs, project-based read-only sharing. No cloud, no account, no mobile app required.</sub>
+<a id="english"></a>
+
+# English
+
+> Turn documents on your PC into clean web pages your phone can read — same Wi-Fi, zero install, zero account, nothing leaves your LAN.
+
+A small Windows desktop app: pick documents → they are converted to well-formatted web pages → open them on your phone in any browser, like an app.
+
+**No mobile app to install, no cloud upload, no login.** On your phone, use the browser's *Add to Home Screen* and it behaves like a native app.
+
+## Features
+
+- **Format-preserving conversion** — docx keeps text color, bold, italic, underline, highlight, headings and lists instead of being flattened into plain text.
+- **Mobile-first reader** — font scaling (buttons + pinch, remembered), dark/light theme, table-of-contents drawer.
+- **In-app links** — external links open as tabs inside the reader, with a one-tap toggle between the document (📄) and the web page (🔗).
+- **Projects with visibility control** — group documents into projects; each project can be exposed to the App port, the Web port, both, or neither.
+- **Two ports, read and write separated**:
+  - **App port** — full features (upload, rescan, project settings), protected by an access token.
+  - **Web port** — read-only, meant for sharing: viewers can read but never get your original files.
+- **Optional translation** — one-tap English→Chinese in the web view. Bring your own API key from any OpenAI-compatible provider (DeepSeek by default), or run fully offline with local Argos.
+- **No cloud** — documents stay on your machine. Text is sent to the translation provider only when you explicitly press Translate.
+
+## Supported formats
+
+`.docx` `.md` `.txt` `.html` `.htm` `.epub` `.pdf`
+
+PDFs are rendered by the phone's built-in PDF viewer.
+
+## Quick start
+
+Requires Node.js 18+.
+
+```bash
+npm install
+npm start          # server only (CLI mode)
+npm run start:app  # desktop app with window (Electron)
+```
+
+The terminal prints two addresses:
+
+```
+[App]  http://localhost:8787     ← full features, token required
+[网页] http://localhost:8788     ← read-only sharing port (only printed when enabled)
+```
+
+Replace `localhost` with your PC's LAN IP (also printed), connect your phone to the same Wi-Fi, and open it.
+
+### On the phone
+
+1. Open `http://<PC-IP>:8787` in the phone browser
+2. Choose **Add to Home Screen** from the menu
+3. Launch it from the home screen — full screen, no address bar
+
+> The App port asks for an access token on first visit. It is generated automatically on first run and stored as `security.token` in `settings.json`.
+
+### Build a portable EXE
+
+```bash
+npm run dist
+```
+
+Output goes to `dist/` (single portable file, double-click to run). Note: `dist/` is **git-ignored** — never commit build artifacts.
+
+## Usage
+
+1. Click **＋ Import documents** in the sidebar and pick one or more files
+2. (Optional) Create a project and move documents into it
+3. Want to share only some of them? Enable **Visible on web** for those projects
+4. Read them on your phone
+
+Documents live in `docs/` (dev mode) or under the Electron user-data directory (packaged build; the path is shown in the admin window).
+
+## Enabling translation
+
+Translation is off by default and needs an API key. Any **OpenAI-compatible** endpoint works:
+
+| Provider | Base URL | Model example |
+|---|---|---|
+| DeepSeek (default) | empty, or `https://api.deepseek.com` | `deepseek-chat` |
+| OpenAI | `https://api.openai.com` | `gpt-4o-mini` |
+| Local Ollama | `http://127.0.0.1:11434/v1` | `qwen2.5` |
+| Any compatible gateway | the vendor's base URL | the vendor's model name |
+
+Then: admin window → **Translation** → enter the key (and base URL + model if not DeepSeek) → Save. Press **Translate** in the phone's web view.
+
+The key is stored only in the local `settings.json` and is never uploaded. **No key is bundled in this repository.**
+
+Prefer fully offline? Switch the engine to **local Argos** — requires Python and `argostranslate` (see `translate_server.py`).
+
+## Security notes
+
+- Binds to your **LAN only**. Exposing it to the internet via port forwarding is your own risk.
+- The App port is protected by a random token generated on first run. The Web port is intentionally read-only and token-free — **anyone on the same network can open it**, so only mark shareable projects as web-visible.
+- The in-app browser fetches pages on your behalf; private addresses, redirect targets and request rate are all restricted (SSRF protection).
+- Uploads are restricted to a whitelist of extensions.
+
+## Known limitations
+
+- Read-only; no editing on the phone.
+- Some sites disallow embedding via `X-Frame-Options` / CSP and show blank — use **Open in browser**.
+- After adding or removing files manually, hit **Rescan** (uploaded files refresh automatically).
+- If the phone can't connect, the Windows firewall is usually blocking Node.js — allow the port.
+
+## Tech stack
+
+Node.js built-in `http` (no web framework) + Electron + electron-builder.
+docx parsing uses a hand-written sax-based converter; markdown via marked; epub via adm-zip reading the OPF spine.
+
+## License
+
+[MIT](LICENSE)
